@@ -1,4 +1,5 @@
 """Тесты CLI-обёрток (только stdlib — идут в CI без тяжёлых зависимостей)."""
+import os
 import subprocess
 import sys
 import unittest
@@ -8,8 +9,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def run(*args):
+    # Кириллица в выводе CLI: на Windows консольная кодировка (cp1251/cp866)
+    # иначе ломает декодирование и stdout/stderr приходят как None.
     return subprocess.run([sys.executable, *map(str, args)], cwd=ROOT,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True,
+                          encoding="utf-8", errors="replace",
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 
 
 class TestSayCli(unittest.TestCase):
