@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="600" viewBox="0 0 1160 600" font-family="'DejaVu Sans','Noto Sans',Arial,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
+    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#131a24"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1160" height="600" fill="url(#bg)"/>
+
+  <!-- title -->
+  <text x="36" y="46" fill="#e6edf3" font-size="24" font-weight="700">chat-ozvuchka — как устроена озвучка</text>
+  <text x="36" y="72" fill="#8b949e" font-size="14">Каждый исходник → один WAV с репликами голосами Warcraft III. Всё считается локально на CPU.</text>
+
+  <!-- group 1: sources -->
+  <rect x="36" y="104" width="300" height="214" rx="14" fill="#161b22" stroke="#30363d" filter="url(#shadow)"/>
+  <text x="56" y="134" fill="#58a6ff" font-size="13" font-weight="700" letter-spacing="1">1 · ИСТОЧНИКИ</text>
+
+  <rect x="56" y="150" width="260" height="62" rx="10" fill="#1f6feb22" stroke="#1f6feb"/>
+  <text x="72" y="175" fill="#e6edf3" font-size="15" font-weight="600">Скриншоты переписки</text>
+  <text x="72" y="197" fill="#8b949e" font-size="12">PNG · JPG · WEBP → RapidOCR (ONNX)</text>
+  <text x="72" y="208" fill="#6e7681" font-size="10.5">PP-OCRv6 det + cyrillic rec, CPU, офлайн</text>
+
+  <rect x="56" y="226" width="260" height="66" rx="10" fill="#23863622" stroke="#238636"/>
+  <text x="72" y="251" fill="#e6edf3" font-size="15" font-weight="600">Текст или экспорт Telegram</text>
+  <text x="72" y="273" fill="#8b949e" font-size="12">.txt «Имя: текст» · result.json · html</text>
+  <text x="72" y="285" fill="#6e7681" font-size="10.5">parsers.py — только стандартная библиотека</text>
+
+  <!-- group 2: roles -->
+  <rect x="376" y="104" width="300" height="214" rx="14" fill="#161b22" stroke="#30363d" filter="url(#shadow)"/>
+  <text x="396" y="134" fill="#58a6ff" font-size="13" font-weight="700" letter-spacing="1">2 · РОЛИ И ГОЛОСА</text>
+
+  <rect x="396" y="150" width="260" height="62" rx="10" fill="#161b22" stroke="#6e7681" stroke-dasharray="5 4"/>
+  <text x="412" y="175" fill="#e6edf3" font-size="15" font-weight="600">Роль по стороне пузыря</text>
+  <text x="412" y="197" fill="#8b949e" font-size="12">пузырь слева → голос 1, справа → голос 2</text>
+
+  <rect x="396" y="226" width="260" height="66" rx="10" fill="#bb800922" stroke="#bb8009"/>
+  <text x="412" y="251" fill="#e6edf3" font-size="15" font-weight="600">25 голосов Warcraft III</text>
+  <text x="412" y="273" fill="#8b949e" font-size="12">--voices jaina,thrall или 2 случайных</text>
+  <text x="412" y="285" fill="#6e7681" font-size="10.5">rvc_convert.py --fetch — загрузка с Hugging Face</text>
+
+  <!-- group 3: text normalization -->
+  <rect x="716" y="104" width="408" height="214" rx="14" fill="#161b22" stroke="#30363d" filter="url(#shadow)"/>
+  <text x="736" y="134" fill="#58a6ff" font-size="13" font-weight="700" letter-spacing="1">3 · НОРМАЛИЗАЦИЯ ТЕКСТА</text>
+
+  <rect x="736" y="150" width="368" height="44" rx="10" fill="#bc8cff22" stroke="#bc8cff"/>
+  <text x="752" y="177" fill="#e6edf3" font-size="13.5">ru-normalizr: числа, даты, инициалы, «ООО», «РФ»</text>
+
+  <rect x="736" y="202" width="368" height="44" rx="10" fill="#bc8cff22" stroke="#bc8cff"/>
+  <text x="752" y="222" fill="#e6edf3" font-size="13.5">LEXICON: 1С → «один эс», API → «эй пи ай», CRM → «си ар эм»</text>
+  <text x="752" y="238" fill="#8b949e" font-size="11">+ склейка предлога после OCR («с1С» → «с один эс»)</text>
+
+  <rect x="736" y="254" width="368" height="44" rx="10" fill="#bc8cff22" stroke="#bc8cff"/>
+  <text x="752" y="274" fill="#e6edf3" font-size="13.5">LATIN_LETTERS: латинские аббревиатуры 2–6 букв по буквам</text>
+  <text x="752" y="290" fill="#8b949e" font-size="11">SQL → «эс кью эл»; затем деление кириллица / латиница</text>
+
+  <!-- arrows 1 -> 2 -> 3 -->
+  <path d="M336 211 L376 211" stroke="#8b949e" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M676 211 L716 211" stroke="#8b949e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- row 2: synthesis -> rvc -> output -->
+  <rect x="36" y="362" width="300" height="168" rx="14" fill="#161b22" stroke="#30363d" filter="url(#shadow)"/>
+  <text x="56" y="392" fill="#58a6ff" font-size="13" font-weight="700" letter-spacing="1">4 · СИНТЕЗРЕЧИ</text>
+  <rect x="56" y="408" width="260" height="100" rx="10" fill="#2ea04322" stroke="#2ea043"/>
+  <text x="72" y="432" fill="#e6edf3" font-size="15" font-weight="600">Silero TTS (CPU)</text>
+  <text x="72" y="454" fill="#8b949e" font-size="12">русский → v5_5_ru.pt (baya / aidar)</text>
+  <text x="72" y="472" fill="#8b949e" font-size="12">английский → v3_en.pt (en_0 / en_2)</text>
+  <text x="72" y="494" fill="#6e7681" font-size="10.5">48 кГц · пауза между словами 0.12 с</text>
+
+  <rect x="376" y="362" width="340" height="168" rx="14" fill="#161b22" stroke="#30363d" filter="url(#shadow)"/>
+  <text x="396" y="392" fill="#58a6ff" font-size="13" font-weight="700" letter-spacing="1">5 · ГОЛОС ГЕРОЯ</text>
+  <rect x="396" y="408" width="300" height="100" rx="10" fill="#bb800922" stroke="#bb8009"/>
+  <text x="412" y="432" fill="#e6edf3" font-size="15" font-weight="600">RVC (rvc_python, CPU)</text>
+  <text x="412" y="454" fill="#8b949e" font-size="12">F0: rmvpe · embeddings: hubert_base</text>
+  <text x="412" y="472" fill="#8b949e" font-size="12">модель героя: .pth + .index (Hugging Face)</text>
+  <text x="412" y="494" fill="#6e7681" font-size="10.5">--pitch N — сдвиг тона в полутонах</text>
+
+  <rect x="756" y="362" width="368" height="168" rx="14" fill="#161b22" stroke="#30363d" filter="url(#shadow)"/>
+  <text x="776" y="392" fill="#58a6ff" font-size="13" font-weight="700" letter-spacing="1">6 · СБОРКА</text>
+  <rect x="776" y="408" width="328" height="100" rx="10" fill="#1f6feb22" stroke="#1f6feb"/>
+  <text x="792" y="432" fill="#e6edf3" font-size="15" font-weight="600">out/&lt;имя&gt;.wav + out/&lt;имя&gt;.txt</text>
+  <text x="792" y="454" fill="#8b949e" font-size="12">склейка реплик с паузой 0.35 с, нормализация пика</text>
+  <text x="792" y="472" fill="#8b949e" font-size="12">.txt — расшифровка с назначенными голосами</text>
+  <text x="792" y="494" fill="#6e7681" font-size="10.5">один исходный файл → один WAV</text>
+
+  <!-- connective arrows -->
+  <path d="M920 318 L920 340 L186 340 L186 362" fill="none" stroke="#8b949e" stroke-width="2"/>
+  <path d="M186 340 L546 340 L546 362" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M676 458 L756 458" stroke="#8b949e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- footer note -->
+  <rect x="36" y="550" width="1088" height="34" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="56" y="572" fill="#8b949e" font-size="12.5">Сеть нужна только при установке: pip-пакеты, модели Silero (models.silero), служебные RVC (models/rvc) и голоса героев (models/voices). Дальше всё работает офлайн.</text>
+</svg>

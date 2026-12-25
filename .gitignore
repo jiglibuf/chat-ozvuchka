@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.tmp
+.venv*/
+.env
+out/
+# Модели качаются install.sh / wc3 -d (в git только models/ocr)
+models/silero
+models/voices
+models/rvc
+*.wav

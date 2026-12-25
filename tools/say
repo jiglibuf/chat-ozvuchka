@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# say — локальный синтез речи (Silero TTS, CPU): русский v5_5_ru + английский v3_en.
+# usage: say "текст" [голос] [файл.wav]   |   say -l
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PY="${OZVUCH_PYTHON:-$ROOT/.venv/bin/python}"
+
+if [[ "${1:-}" == "-l" || "${1:-}" == "--list" ]]; then
+  echo "голоса: aidar (м, размеренный), baya (ж), kseniya (ж), eugene (м), xenia (ж)"
+  exit 0
+fi
+if [[ $# -eq 0 ]]; then
+  echo "usage: say \"текст\" [голос] [файл.wav]   |   say -l" >&2
+  exit 2
+fi
+
+TEXT="$1"
+VOICE="${2:-aidar}"
+OUT="${3:-$ROOT/out.wav}"
+exec "$PY" "$ROOT/voice_tts.py" "$TEXT" "$VOICE" "$OUT"

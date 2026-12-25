@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Голоса Warcraft III поверх локального Silero TTS.
+#   wc3 "текст" [голос] [out.wav]      синтез Silero → конвертация в голос героя
+#   wc3 -l                             список голосов (✓ загружен, — нет)
+#   wc3 -d <голос>                     скачать модель героя с Hugging Face
+#   wc3 -f in.wav <голос> [out.wav]    конвертировать готовый WAV (без TTS)
+#   wc3 -p <полутонов> ...             сдвинуть тон (плюс — выше, минус — ниже)
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PY="${OZVUCH_PYTHON:-$ROOT/.venv/bin/python}"
+CONV="$ROOT/rvc_convert.py"
+
+pitch=0
+args=()
+while (($#)); do
+  case "$1" in
+    -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -p|--pitch) pitch="$2"; shift 2 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+
+cmd="${args[0]:-}"
+case "$cmd" in
+  -l|--list) exec "$PY" "$CONV" --list ;;
+  -d|--download) exec "$PY" "$CONV" --fetch "${args[1]:?укажи голос: wc3 -d thrall}" ;;
+  -f|--file)
+    in="${args[1]:?укажи входной wav}"; voice="${args[2]:?укажи голос}"; out="${args[3]:-$ROOT/out/$voice.wav}"
+    mkdir -p "$(dirname "$out")"
+    exec "$PY" "$CONV" --conv "$in" "$voice" "$out" --pitch "$pitch" ;;
+  ""|-*) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
+
+text="${args[0]}"
+voice="${args[1]:-thrall}"
+out="${args[2]:-$ROOT/out/$voice.wav}"
+mkdir -p "$(dirname "$out")"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/wc3.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+
+"$PY" "$ROOT/voice_tts.py" "$text" aidar "$tmp/in.wav" >/dev/null
+exec "$PY" "$CONV" --conv "$tmp/in.wav" "$voice" "$out" --pitch "$pitch"

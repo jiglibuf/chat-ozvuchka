@@ -1,0 +1,13 @@
+# Точные версии, проверенные на Python 3.10 (Linux, CPU, без GPU).
+# torch/torchaudio ставятся из индекса PyTorch CPU:
+#   --extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.4.1+cpu
+torchaudio==2.4.1+cpu
+rvc-python==0.1.5
+numpy==1.23.5
+rapidocr==3.10.1
+onnxruntime==1.23.2
+pillow==12.3.0
+ru-normalizr==1.3.0
+requests==2.34.2
+setuptools<81
