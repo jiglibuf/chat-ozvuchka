@@ -11,4 +11,8 @@ onnxruntime==1.23.2
 pillow==12.3.0
 ru-normalizr==1.3.0
 requests==2.34.2
+# rvc-python импортирует их при старте; без пинов на Windows подтянулся бы av без
+# колеса для Python 3.10 и пришлось бы собирать его из исходников (нужен ffmpeg-dev).
+pyworld==0.3.5
+av==17.1.0
 setuptools<81

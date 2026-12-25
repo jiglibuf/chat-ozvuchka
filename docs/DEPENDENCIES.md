@@ -32,6 +32,10 @@
 
 Отличия от Linux на уровне кода и установки:
 
+- `pip` в `.venv` фиксируется на `24.0`: `rvc-python` тянет `omegaconf==2.0.6` с некорректными
+  метаданными (`PyYAML>=5.1.*`), и pip 24.1+ отказывается его разрешать;
+- `av==17.1.0` и `pyworld==0.3.5` закреплены явно: их импортирует `rvc_python` при старте, а
+  свежие `av` уже не имеют колёс для Python 3.10 на Windows (сборка из исходников требует ffmpeg);
 - `fairseq==0.12.2` на Windows не собирается из исходников — `install.ps1` ставит колесо
   `fairseq-0.12.2-cp310-cp310-win_amd64.whl` (зеркала: GitHub `daswer123/fairseq-windows-prebuild`,
   Hugging Face `Jmica/rvc`, `hf-mirror.com`);
@@ -59,6 +63,8 @@
 | `pillow` | `12.3.0` | чтение PNG/JPG, синтетические скриншоты в `tools/make_sample.py` |
 | `ru-normalizr` | `1.3.0` | NLP-нормализация русского текста: числа, даты, аббревиатуры, инициалы |
 | `requests` | `2.34.2` | загрузка голосов героев с Hugging Face |
+| `av` | `17.1.0` | чтение/запись аудио в `rvc_python` (импортируется при старте) |
+| `pyworld` | `0.3.5` | WORLD-вокодер в `rvc_python` (на Windows — готовое колесо, на Linux собирается из исходников: нужен `gcc`) |
 | `setuptools` | `<81` | нужен `pkg_resources` внутри зависимостей `rvc-python` |
 
 Установка вручную (без `install.sh`):

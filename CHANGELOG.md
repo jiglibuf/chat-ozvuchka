@@ -20,6 +20,9 @@ All notable changes to this project are documented here. Format follows
 
 - `voices.json` is read as UTF-8 explicitly (Windows default locale would break Cyrillic titles).
 - RVC inference is fully offline: no silent `rmvpe.onnx` download on startup.
+- `install.ps1` pins `pip==24.0` (pip 24.1+ rejects `omegaconf==2.0.6` metadata pulled in by
+  `rvc-python`); `av==17.1.0` and `pyworld==0.3.5` are pinned so Windows installs from wheels
+  instead of building `av` from source.
 
 ## [1.0.0] — 2026-12-26
 

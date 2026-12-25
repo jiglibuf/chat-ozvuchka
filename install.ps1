@@ -58,8 +58,8 @@ function Pip([string[]]$PipArgs) {
     if ($LASTEXITCODE -ne 0) { throw ("pip завершился с ошибкой: " + ($PipArgs -join " ")) }
 }
 
-Log "pip"
-Pip @("install", "--upgrade", "pip", "wheel")
+Log "pip (24.0 — более новые версии не принимают omegaconf 2.0.6 из rvc-python)"
+Pip @("install", "pip==24.0", "wheel")
 
 Log "torch + torchaudio (CPU, 2.4.1+cpu) — ~200 МБ"
 Pip @("install", "--extra-index-url", $TorchIndex, "torch==2.4.1+cpu", "torchaudio==2.4.1+cpu")
