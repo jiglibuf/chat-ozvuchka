@@ -16,6 +16,33 @@
 `ffmpeg`, `sox`, браузер, GPU и Tesseract **не нужны**: OCR работает на ONNX, RVC-инференс
 читает WAV напрямую, синтез идёт на CPU.
 
+### Windows 10/11 (64-bit)
+
+| Что | Зачем | Как поставить |
+| --- | --- | --- |
+| **Python 3.10 x64** | под него есть колёса `torch 2.4.1+cpu`, `rvc-python 0.1.5` и `fairseq` | `winget install Python.Python.3.10` или установщик с python.org, галочка «Add python.exe to PATH» |
+| PowerShell 5.1+ | установщик `install.ps1` | встроен в Windows |
+| `git` | клонировать репозиторий | `winget install Git.Git` |
+| ~4 ГБ на диске | `.venv` (~2.2 ГБ), модели (~0.6 ГБ) + голоса | — |
+| Visual Studio Build Tools | **не нужны** | `fairseq` ставится готовым колесом (`install.ps1` качает его сам) |
+
+Установка: `.\install.ps1` (если PowerShell блокирует скрипты —
+`powershell -ExecutionPolicy Bypass -File .\install.ps1`). Остальные ключи: `-Voices`,
+`-AllVoices`, `-NoVoices`, `-DepsOnly`.
+
+Отличия от Linux на уровне кода и установки:
+
+- `fairseq==0.12.2` на Windows не собирается из исходников — `install.ps1` ставит колесо
+  `fairseq-0.12.2-cp310-cp310-win_amd64.whl` (зеркала: GitHub `daswer123/fairseq-windows-prebuild`,
+  Hugging Face `Jmica/rvc`, `hf-mirror.com`);
+- служебные модели RVC (`hubert_base.pt`, `rmvpe.pt`) копируются в `site-packages\rvc_python\base_model\`
+  (симлинки на Windows требуют прав администратора);
+- `rvc_python` при старте проверяет наличие `rmvpe.onnx` (361 МБ, при `f0method=rmvpe` не
+  используется) и иначе качает его с Hugging Face — `tools/bootstrap.py` кладёт пустую
+  заглушку, чтобы инференс оставался офлайновым;
+- все обёртки — `tools\ozvuch.cmd`, `say.cmd`, `wc3.cmd`, `smoke.cmd` — запускают
+  `.venv\Scripts\python.exe` с нужным скриптом; консоль и пайпы в UTF-8 (`compat.py`).
+
 ## 2. Python-пакеты (`requirements.txt`)
 
 Точные версии проверены на Python 3.10 (Linux x86_64). Все пакеты — только из `requirements.txt`;
@@ -59,16 +86,17 @@ uv pip install --python .venv/bin/python \
 | --- | --- | --- | --- |
 | `models/ocr/PP-OCRv6_det_small.onnx` | 9.9 МБ | [metrika-labs/PP-OCRv6_small_det_onnx](https://huggingface.co/metrika-labs/PP-OCRv6_small_det_onnx) | **лежит в репозитории** |
 | `models/ocr/PP-OCRv6_rec_small_cyrillic.onnx` | 12.5 МБ | [metrika-labs/PP-OCRv6_small_rec_cyrillic_onnx](https://huggingface.co/metrika-labs/PP-OCRv6_small_rec_cyrillic_onnx) | **лежит в репозитории** |
-| `models/silero/v5_5_ru.pt` | 145 МБ | `https://models.silero.ai/models/tts/ru/v5_5_ru.pt` | `install.sh` |
-| `models/silero/v3_en.pt` | 57 МБ | `https://models.silero.ai/models/tts/en/v3_en.pt` | `install.sh` |
-| `models/rvc/hubert_base.pt` | 190 МБ | `Daswer123/RVC_Base` на Hugging Face | `install.sh` |
-| `models/rvc/rmvpe.pt` | 181 МБ | `Daswer123/RVC_Base` на Hugging Face | `install.sh` |
-| `models/voices/<репо>/*.pth` + `*.index` | ~120 МБ на голос, 25 голосов ≈ 3 ГБ | [коллекция `Warlock700/rvc-warcraft-iii-voices`](https://huggingface.co/collections/Warlock700/rvc-warcraft-iii-voices) | `wc3 -d <голос>` / `install.sh --voices` / `--all-voices` |
+| `models/silero/v5_5_ru.pt` | 145 МБ | `https://models.silero.ai/models/tts/ru/v5_5_ru.pt` | `install.sh` / `install.ps1` |
+| `models/silero/v3_en.pt` | 57 МБ | `https://models.silero.ai/models/tts/en/v3_en.pt` | `install.sh` / `install.ps1` |
+| `models/rvc/hubert_base.pt` | 190 МБ | `Daswer123/RVC_Base` на Hugging Face | `install.sh` / `install.ps1` |
+| `models/rvc/rmvpe.pt` | 181 МБ | `Daswer123/RVC_Base` на Hugging Face | `install.sh` / `install.ps1` |
+| `models/voices/<репо>/*.pth` + `*.index` | ~120 МБ на голос, 25 голосов ≈ 3 ГБ | [коллекция `Warlock700/rvc-warcraft-iii-voices`](https://huggingface.co/collections/Warlock700/rvc-warcraft-iii-voices) | `wc3 -d <голос>` / `install.sh --voices` / `install.ps1 -Voices` |
 
-Служебные модели RVC (`hubert_base.pt`, `rmvpe.pt`) кладутся в `models/rvc/`, а `install.sh`
-делает на них симлинки внутри пакета `rvc_python` (`base_model/` и `lib/base_model/`) — при
-переустановке пакета достаточно повторить `./install.sh` ещё раз (он не перекачивает то, что
-уже лежит).
+Служебные модели RVC (`hubert_base.pt`, `rmvpe.pt`) кладутся в `models/rvc/`, а
+`tools/bootstrap.py` (его зовут `install.sh` и `install.ps1`) подключает их к пакету
+`rvc_python` — симлинком на Linux/macOS и копией на Windows, плюс кладёт пустую заглушку
+`base_model/rmvpe.onnx` от лишней загрузки 361 МБ. После обновления `rvc-python` достаточно
+повторить `./install.sh --no-voices` или `python tools/bootstrap.py`.
 
 Голоса героев хранятся в `models/voices/`. Если модели голосов уже есть в другом месте,
 можно указать каталог переменной `OZVUCH_VOICES_DIR`.
@@ -85,7 +113,7 @@ HF_ENDPOINT=https://hf-mirror.com ./install.sh --voices jaina,thrall
 Silero-модели качаются с `models.silero.ai`; при желании файлы `v5_5_ru.pt` и `v3_en.pt`
 можно перенести на машину вручную в `models/silero/`.
 
-## 4. Один шаг — `install.sh`
+## 4. Один шаг — `install.sh` / `install.ps1`
 
 ```sh
 ./install.sh                      # venv + пакеты + модели + голоса jaina,thrall
@@ -95,6 +123,7 @@ Silero-модели качаются с `models.silero.ai`; при желани�
 ./install.sh --deps-only          # только venv и pip-пакеты
 ```
 
+На Windows — то же самое: `.\install.ps1` (ключи `-Voices`, `-AllVoices`, `-NoVoices`, `-DepsOnly`).
 Скрипт идемпотентен: уже скачанные модели и голоса пропускаются, `.venv` пересоздаётся
 только если его нет.
 
@@ -103,5 +132,5 @@ Silero-модели качаются с `models.silero.ai`; при желани�
 ```sh
 ./tools/wc3 -l                    # список 25 голосов и статус загрузки
 ./tools/smoke.sh                  # сквозная проверка: say → wc3 → ozvuch (~1.5 мин)
-python3 -m unittest discover -s tests -t . -v   # 8 тестов разбора, без тяжёлых зависимостей
+python -m unittest discover -s tests -t . -v    # 14 тестов парсеров и CLI, без тяжёлых зависимостей
 ```

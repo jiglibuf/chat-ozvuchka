@@ -3,6 +3,24 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] — 2026-12-26
+
+### Added
+
+- Windows support: `install.ps1` (venv, CPU torch, prebuilt `fairseq` wheel, models via
+  `tools/bootstrap.py`), wrappers `tools\ozvuch.cmd`, `say.cmd`, `wc3.cmd`, `smoke.cmd`.
+- Cross-platform Python CLIs `say.py` and `wc3.py` (the `.sh` wrappers now only forward to them).
+- `tools/bootstrap.py`: model download with `hf-mirror.com` fallback, linking RVC base models
+  into `rvc_python` (symlink on POSIX, copy on Windows) and an empty `rmvpe.onnx` stub so
+  inference never downloads 361 MB at runtime.
+- `compat.py`: forces UTF-8 stdout/stderr and subprocess pipes (fixes Cyrillic output on Windows).
+- CI runs on Ubuntu and Windows for Python 3.10 and 3.14.
+
+### Fixed
+
+- `voices.json` is read as UTF-8 explicitly (Windows default locale would break Cyrillic titles).
+- RVC inference is fully offline: no silent `rmvpe.onnx` download on startup.
+
 ## [1.0.0] — 2026-12-26
 
 ### Added

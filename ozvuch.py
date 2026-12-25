@@ -22,6 +22,7 @@ import wave
 from pathlib import Path
 
 import numpy as np
+import compat  # noqa: F401 — UTF-8 в stdout/stderr на Windows
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -29,15 +30,15 @@ sys.path.insert(0, str(ROOT))
 import rvc_convert  # noqa: E402
 from parsers import IMG_EXT, TXT_EXT, parse_tg_html, parse_tg_json, parse_txt  # noqa: E402
 
-# Один venv на всё: интерпретатор берётся из OZVUCH_PYTHON или из .venv репозитория
-PY = os.environ.get("OZVUCH_PYTHON", str(ROOT / ".venv" / "bin" / "python"))
+# Один venv на всё: интерпретатор берётся из OZVUCH_PYTHON, иначе текущий (ozvuch сам запущен из .venv)
+PY = os.environ.get("OZVUCH_PYTHON", sys.executable)
 
 
 def ocr_image(path):
     """OCR отдельным процессом: RapidOCR тянет onnxruntime и не грузит torch в основной."""
     p = str(Path(path).resolve())
     out = subprocess.run([PY, str(ROOT / "ocr.py"), "--json", p],
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     data = json.loads(out.stdout.strip().splitlines()[-1])
     return data[p]
 

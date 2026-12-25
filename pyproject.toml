@@ -1,7 +1,7 @@
 [project]
 name = "chat-ozvuchka"
-version = "1.0.0"
-description = "Локальная озвучка переписки по ролям: OCR скриншотов или текст → WAV голосами Warcraft III (Silero TTS + RVC, CPU)"
+version = "1.1.0"
+description = "Локальная озвучка переписки по ролям (Windows/Linux): OCR скриншотов или текст → WAV голосами Warcraft III (Silero TTS + RVC, CPU)"
 readme = "README.md"
 requires-python = ">=3.10,<3.11"
 license = { text = "MIT" }

@@ -5,6 +5,7 @@
 [![CI](https://github.com/jiglibuf/chat-ozvuchka/actions/workflows/ci.yml/badge.svg)](https://github.com/jiglibuf/chat-ozvuchka/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg?logo=python&logoColor=white)](pyproject.toml)
+[![Windows · Linux](https://img.shields.io/badge/platform-Windows%20%C2%B7%20Linux-0078d4.svg?logo=windows)](docs/DEPENDENCIES.md)
 [![Offline](https://img.shields.io/badge/offline-local%20CPU-2ea043.svg)](docs/DEPENDENCIES.md)
 [![Warcraft III voices](https://img.shields.io/badge/voices-Warcraft%20III-e6b450.svg)](voices.json)
 
@@ -14,7 +15,8 @@
 или экспорт Telegram и озвучивает реплики по ролям: каждая сторона получает свой голос, а
 на каждый исходный файл получается один WAV и расшифровка `.txt`. Всё считается локально на
 CPU: OCR — RapidOCR (ONNX), синтез — Silero TTS (русский + английский), тембр — RVC с
-25 голосами героев Warcraft III.
+25 голосами героев Warcraft III. Работает на Windows (10/11, 64-bit) и Linux — одни и те же
+Python-скрипты, отличаются только установочный скрипт и обёртки `.cmd` / `.sh`.
 
 [![Схема: источники → OCR → роли → нормализация → Silero → RVC → WAV](docs/architecture.svg)](docs/architecture.svg)
 
@@ -36,6 +38,8 @@ CPU: OCR — RapidOCR (ONNX), синтез — Silero TTS (русский + ан
   `SQL → эс кью эл`, `ООО → о о о`, `25 млн руб. → двадцать пять миллионов рублей`.
 - **Русский и английский.** Кириллица идёт в `v5_5_ru`, латиница — в `v3_en`
   (`--pitch` сдвигает тон RVC).
+- **Windows и Linux.** Одни и те же Python-скрипты; на Windows — `install.ps1` и обёртки
+  `.cmd`, на Linux — `install.sh` и `.sh`. Консоль и пайпы принудительно в UTF-8.
 - **Офлайн.** Сеть нужна только на установке (пакеты, модели, голоса). Дальше — без сети.
 
 ## Как это работает
@@ -58,15 +62,34 @@ CPU: OCR — RapidOCR (ONNX), синтез — Silero TTS (русский + ан
 
 ### 1. Что нужно
 
-- Linux (проверено на Fedora 44), CPU без GPU;
-- `python3.10`, `curl` и компилятор для сборки `fairseq`/`pyworld`:
-  `sudo dnf install python3.10 gcc gcc-c++ python3.10-devel curl`;
-- ~4 ГБ на диске: `.venv` (~2.2 ГБ), модели Silero/RVC (~0.6 ГБ), OCR-модели уже в
-  репозитории.
-- Полный список пакетов, версий, моделей и ссылок — в
+- **Windows 10/11 (64-bit)** или Linux (проверено на Fedora 44), CPU без GPU;
+- **64-bit Python 3.10** (под него собраны `torch 2.4.1+cpu` и `rvc-python 0.1.5`):
+  `winget install Python.Python.3.10` на Windows или `sudo dnf install python3.10` на Linux;
+  при установке на Windows отметьте «Add python.exe to PATH»;
+- Linux: ещё компилятор для сборки `fairseq`/`pyworld` —
+  `sudo dnf install gcc gcc-c++ python3.10-devel curl`; на Windows `fairseq` ставится
+  готовым колесом, компилятор не нужен;
+- ~4 ГБ на диске: `.venv` (~2.2 ГБ), модели Silero/RVC (~0.6 ГБ), OCR-модели (22 МБ) уже в
+  репозитории;
+- полный список пакетов, версий, моделей и ссылок — в
   [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md).
 
 ### 2. Установка
+
+**Windows (PowerShell):**
+
+```powershell
+git clone https://github.com/jiglibuf/chat-ozvuchka.git
+cd chat-ozvuchka
+.\install.ps1                     # .venv + пакеты + модели + голоса jaina, thrall
+```
+
+Если PowerShell не даёт запускать скрипты, выполните один раз
+`powershell -ExecutionPolicy Bypass -File .\install.ps1` или
+`Set-ExecutionPolicy -Scope Process Bypass` в этом окне. Варианты те же, что на Linux:
+`-Voices grunt,thrall`, `-AllVoices`, `-NoVoices`, `-DepsOnly`.
+
+**Linux/macOS:**
 
 ```sh
 git clone https://github.com/jiglibuf/chat-ozvuchka.git
@@ -74,7 +97,7 @@ cd chat-ozvuchka
 ./install.sh                      # .venv + пины из requirements.txt + модели + голоса jaina,thrall
 ```
 
-Другие варианты:
+Другие варианты (Linux):
 
 ```sh
 ./install.sh --voices grunt,thrall    # выбрать голоса
@@ -83,36 +106,44 @@ cd chat-ozvuchka
 ./install.sh --deps-only              # только venv и пакеты
 ```
 
-Если `huggingface.co` недоступен, загрузка автоматически уйдёт на `hf-mirror.com`; свой
-адрес можно задать через `HF_ENDPOINT`.
+Если `huggingface.co` недоступен, загрузка голосов и базовых моделей RVC автоматически
+уйдёт на `hf-mirror.com`; свой адрес можно задать через `HF_ENDPOINT`.
+Установка занимает 5–15 минут (основное время — сборка колеса `fairseq` на Linux).
 
 ### 3. Проверка
 
-```sh
-./tools/wc3 -l          # 25 голосов и статус загрузки
-./tools/smoke.sh        # say → wc3 → ozvuch на тестовом скриншоте (~1.5 мин)
+```powershell
+.\tools\wc3.cmd -l      # 25 голосов и статус загрузки
+.\tools\smoke.cmd       # say → wc3 → ozvuch на тестовом скриншоте (~1.5 мин)
 ```
+
+На Linux/macOS — то же самое: `./tools/wc3 -l`, `./tools/smoke.sh`.
 
 ### 4. Озвучка переписки
 
-```sh
-./tools/ozvuch samples/real1.png                    # два случайных голоса
-./tools/ozvuch samples/real1.png --voices jaina,thrall --pitch 0
-./tools/ozvuch ~/скриншоты/ --seed 7                # папка → out/<имя>.wav на каждый файл
-./tools/ozvuch chat.txt --voices grunt,jaina        # текст, telegram result.json, html-экспорт
+Windows:
+
+```powershell
+.\tools\ozvuch.cmd samples\real1.png                    # два случайных голоса
+.\tools\ozvuch.cmd samples\real1.png --voices jaina,thrall --pitch 0
+.\tools\ozvuch.cmd C:\скриншоты --seed 7                # папка → out\<имя>.wav на каждый файл
+.\tools\ozvuch.cmd chat.txt --voices grunt,jaina        # текст, telegram result.json, html-экспорт
 ```
 
-Готовый WAV и расшифровка: `out/<имя>.wav`, `out/<имя>.txt`.
+Linux/macOS — те же команды через `./tools/ozvuch`. Готовый WAV и расшифровка:
+`out/<имя>.wav`, `out/<имя>.txt` (на Windows — `out\<имя>.wav`, `out\<имя>.txt`).
 
 ### 5. Голос и текст отдельно
 
-```sh
-./tools/say "Привет! Работал с 1С и SQL." aidar out.wav   # локальный Silero (aidar, baya, kseniya, eugene, xenia)
-./tools/wc3 "За Орду!" thrall out.wav                      # Silero → голос Тралла
-./tools/wc3 -f out.wav jaina jaina.wav                     # конвертировать готовый WAV
-./tools/wc3 -p 2 -f out.wav thrall thrall_high.wav         # сдвиг тона на +2 полутона
-./tools/wc3 -d thrall                                      # скачать голос героя
+```powershell
+.\tools\say.cmd "Привет! Работал с 1С и SQL." aidar out.wav   # локальный Silero (aidar, baya, kseniya, eugene, xenia)
+.\tools\wc3.cmd "За Орду!" thrall out.wav                      # Silero → голос Тралла
+.\tools\wc3.cmd -f out.wav jaina jaina.wav                     # конвертировать готовый WAV
+.\tools\wc3.cmd -p 2 -f out.wav thrall thrall_high.wav         # сдвиг тона на +2 полутона
+.\tools\wc3.cmd -d thrall                                      # скачать голос героя
 ```
+
+На Linux/macOS: `./tools/say …`, `./tools/wc3 …`.
 
 ## Команды и параметры
 
@@ -147,9 +178,12 @@ say -l                                                      # список го�
 
 | Переменная | Назначение | По умолчанию |
 | --- | --- | --- |
-| `OZVUCH_PYTHON` | интерпретатор с зависимостями | `.venv/bin/python` |
+| `OZVUCH_PYTHON` | интерпретатор с зависимостями (обёртки `.sh`) | `.venv/bin/python` |
 | `OZVUCH_VOICES_DIR` | каталог с моделями голосов | `models/voices` |
 | `HF_ENDPOINT` | зеркало Hugging Face для голосов и базовых моделей RVC | `https://huggingface.co` (фолбэк — `https://hf-mirror.com`) |
+
+На Windows обёртки `tools\*.cmd` запускают `.venv\Scripts\python.exe` напрямую; вручную то же
+самое — `.venv\Scripts\python.exe ozvuch.py …`.
 
 Каталог и файлы:
 
@@ -157,42 +191,49 @@ say -l                                                      # список го�
 ozvuch.py, ocr.py, parsers.py     входной конвейер: OCR, фильтры шума, роли
 voice_tts.py, tts_batch.py        Silero TTS + нормализация текста (LEXICON, LATIN_LETTERS)
 rvc_convert.py, rvc_batch.py      RVC-конвертация, загрузка голосов, voices.json (25 голосов)
+say.py, wc3.py, compat.py         CLI синтеза и голосов героев; UTF-8 в консоли Windows
 models/ocr/                       ONNX-модели PP-OCRv6 (лежат в git)
-models/silero/, models/rvc/       модели Silero и служебные RVC (качает install.sh)
-models/voices/                    модели голосов Warcraft III (качает wc3 -d)
-tools/                            ozvuch, wc3, say, smoke.sh, make_sample.py
-tests/                            unittest-тесты разбора источников
+models/silero/, models/rvc/       модели Silero и служебные RVC (качает bootstrap.py)
+models/voices/                    модели голосов Warcraft III (качает bootstrap.py / wc3 -d)
+tools/                            bootstrap.py, smoke.py, make_sample.py, обёртки .sh и .cmd
+tests/                            unittest-тесты парсеров и CLI (stdlib)
 docs/                             DEPENDENCIES.md, architecture.svg
-install.sh                        установка всего окружения
+install.sh · install.ps1          установка окружения на Linux/macOS и на Windows
 ```
 
 ## Разработка
 
 ```sh
-python3 -m unittest discover -s tests -t . -v      # 8 тестов парсеров (stdlib)
-python3 -m compileall -q ozvuch.py ocr.py voice_tts.py rvc_convert.py tts_batch.py rvc_batch.py parsers.py tools
-./tools/smoke.sh                                   # сквозная проверка (нужны .venv и голоса)
+python -m unittest discover -s tests -t . -v      # 14 тестов парсеров и CLI (stdlib)
+python -m compileall -q ozvuch.py ocr.py voice_tts.py rvc_convert.py say.py wc3.py compat.py tts_batch.py rvc_batch.py parsers.py tools
+./tools/smoke.sh                                  # сквозная проверка (нужны .venv и голоса)
 ```
 
-CI запускает тесты и `compileall` на Python 3.10 и 3.14 (`.github/workflows/ci.yml`).
+CI запускает тесты и `compileall` на Python 3.10 и 3.14, под Ubuntu и Windows
+(`.github/workflows/ci.yml`).
 
 Вопросы и баги — в [Issues](https://github.com/jiglibuf/chat-ozvuchka/issues); перед PR
 загляните в [CONTRIBUTING.md](CONTRIBUTING.md). История версий — [CHANGELOG.md](CHANGELOG.md).
 
 ## Диагностика
 
-- **Голос не найден:** `./tools/wc3 -l` показывает «загружен» / «—»; докачать —
-  `./tools/wc3 -d <голос>`.
-- **OCR не распознал текст:** посмотрите распознанные строки — `./tools/ozvuch shot.png
+- **Голос не найден:** `wc3 -l` показывает «загружен» / «—»; докачать — `wc3 -d <голос>`.
+- **OCR не распознал текст:** посмотрите распознанные строки — `ozvuch shot.png
   --keep-temp` печатает роли и путь к промежуточным файлам; для отладки OCR отдельно:
-  `.venv/bin/python ocr.py --debug shot.png`.
+  `.venv/bin/python ocr.py --debug shot.png` (Windows:
+  `.venv\Scripts\python.exe ocr.py --debug shot.png`).
 - **Аббревиатура читается не так:** добавьте её в `LEXICON` в `voice_tts.py` (ключ —
   строчными) и проверьте нормализацию:
   `.venv/bin/python -c "import voice_tts as v; print(v.normalize_text('1С и SQL'))"`.
-- **Скриншоты для теста OCR:** `./tools/make_sample.py` пересоздаёт `samples/chat_light.png`
-  и `samples/chat_dark.png` (нужен `pillow`).
+- **Скриншоты для теста OCR:** `python tools/make_sample.py` пересоздаёт
+  `samples/chat_light.png` и `samples/chat_dark.png` (нужен `pillow`).
 - **Долгая загрузка моделей RVC:** проверьте сеть до `huggingface.co` или задайте
   `HF_ENDPOINT=https://hf-mirror.com`.
+- **Windows: PowerShell не запускает install.ps1** — это политика ExecutionPolicy:
+  `powershell -ExecutionPolicy Bypass -File .\install.ps1`.
+- **Windows: первый запуск долгий, антивирус ругается** — Defender сканирует большие
+  `.pth`/`.pt`/`.onnx` из `models/`; исключите папку проекта из проверки в реальном
+  времени, если запуски заметно медленнее, чем на Linux.
 - **Аудио слишком тихое/громкое:** громкость реплик выравнивается по пику при сборке;
   для отдельных реплик используйте `--keep-temp` и смотрите промежуточные WAV.
 

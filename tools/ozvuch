@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Озвучка переписки по ролям: скриншоты (локальный OCR) или текст → WAV на каждый файл.
+# Обёртка для Linux/macOS: см. ozvuch.py (скриншоты → OCR → роли → WAV).
 #   ozvuch <папка|файлы...> [--voices v1,v2] [--pitch N] [--seed N] [--out PATH]
-# Пример: ozvuch samples --voices grunt,jaina
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PY="${OZVUCH_PYTHON:-$ROOT/.venv/bin/python}"

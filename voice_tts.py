@@ -11,6 +11,7 @@ import sys
 import time
 import wave
 from pathlib import Path
+import compat  # noqa: F401 — UTF-8 в stdout/stderr на Windows
 
 import numpy as np
 import torch

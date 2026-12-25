@@ -1,4 +1,5 @@
-# Точные версии, проверенные на Python 3.10 (Linux, CPU, без GPU).
+# Точные версии, проверенные на Python 3.10 (Linux и Windows, CPU, без GPU).
+# Windows: fairseq==0.12.2 (зависимость rvc-python) ставится отдельным колесом — см. install.ps1.
 # torch/torchaudio ставятся из индекса PyTorch CPU:
 #   --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.4.1+cpu

@@ -14,9 +14,10 @@ import os
 import sys
 import zipfile
 from pathlib import Path
+import compat  # noqa: F401 — UTF-8 в stdout/stderr на Windows
 
 ROOT = Path(__file__).resolve().parent
-REG = json.loads((ROOT / "voices.json").read_text())
+REG = json.loads((ROOT / "voices.json").read_text(encoding="utf-8"))
 MODELS_DIR = Path(os.environ.get("OZVUCH_VOICES_DIR", ROOT / "models" / "voices"))
 
 

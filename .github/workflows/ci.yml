@@ -10,10 +10,11 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.10", "3.14"]
 
     steps:
@@ -24,7 +25,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Unit tests (stdlib only)
-        run: python3 -m unittest discover -s tests -t . -v
+        run: python -m unittest discover -s tests -t . -v
 
       - name: Byte-compile check
-        run: python3 -m compileall -q ozvuch.py ocr.py voice_tts.py rvc_convert.py tts_batch.py rvc_batch.py parsers.py tools
+        run: python -m compileall -q ozvuch.py ocr.py voice_tts.py rvc_convert.py say.py wc3.py compat.py tts_batch.py rvc_batch.py parsers.py tools

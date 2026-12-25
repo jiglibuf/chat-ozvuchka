@@ -16,6 +16,7 @@ import json
 import re
 import sys
 from pathlib import Path
+import compat  # noqa: F401 — UTF-8 в stdout/stderr на Windows
 
 import numpy as np
 from PIL import Image
