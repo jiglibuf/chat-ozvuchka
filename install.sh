@@ -31,6 +31,8 @@ log() { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
 
 # ---------- 1. venv + зависимости ----------
 command -v python3.10 >/dev/null || { echo "нет python3.10. Установите: sudo dnf install python3.10  (или uv python install 3.10)" >&2; exit 1; }
+command -v gcc >/dev/null && command -v g++ >/dev/null || \
+  echo "внимание: не найден gcc/g++ — pip не соберёт fairseq и pyworld (sudo dnf install gcc gcc-c++ python3.10-devel)" >&2
 if command -v uv >/dev/null 2>&1; then
   log "venv через uv (Python 3.10)"
   [[ -x "$ROOT/.venv/bin/python" ]] || uv venv --python python3.10 "$ROOT/.venv"

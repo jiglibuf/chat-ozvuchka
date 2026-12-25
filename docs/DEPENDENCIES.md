@@ -8,6 +8,7 @@
 | Что | Зачем | Как поставить (Fedora) |
 | --- | --- | --- |
 | Python **3.10** | под него собраны колёса `torch 2.4.1+cpu` и `rvc-python 0.1.5` | `sudo dnf install python3.10` (или `uv python install 3.10`) |
+| `gcc`, `gcc-c++`, `python3.10-devel` | `pip` собирает из исходников `fairseq` и `pyworld` (зависимости `rvc-python`) | `sudo dnf install gcc gcc-c++ python3.10-devel` |
 | `curl` | загрузка моделей в `install.sh` | `sudo dnf install curl` |
 | ~4 ГБ на диске | 1 venv (~2.2 ГБ с torch) + модели (~1 ГБ) + все голоса (~3 ГБ, опционально) | — |
 | `uv` (необязательно) | ставятся пины в разы быстрее `pip` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
@@ -101,6 +102,6 @@ Silero-модели качаются с `models.silero.ai`; при желани�
 
 ```sh
 ./tools/wc3 -l                    # список 25 голосов и статус загрузки
-./tools/smoke.sh                  # сквозная проверка: say → wc3 → ozvuch (~40 с)
+./tools/smoke.sh                  # сквозная проверка: say → wc3 → ozvuch (~1.5 мин)
 python3 -m unittest discover -s tests -t . -v   # 8 тестов разбора, без тяжёлых зависимостей
 ```

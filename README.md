@@ -59,7 +59,8 @@ CPU: OCR — RapidOCR (ONNX), синтез — Silero TTS (русский + ан
 ### 1. Что нужно
 
 - Linux (проверено на Fedora 44), CPU без GPU;
-- `python3.10` и `curl`;
+- `python3.10`, `curl` и компилятор для сборки `fairseq`/`pyworld`:
+  `sudo dnf install python3.10 gcc gcc-c++ python3.10-devel curl`;
 - ~4 ГБ на диске: `.venv` (~2.2 ГБ), модели Silero/RVC (~0.6 ГБ), OCR-модели уже в
   репозитории.
 - Полный список пакетов, версий, моделей и ссылок — в
@@ -89,7 +90,7 @@ cd chat-ozvuchka
 
 ```sh
 ./tools/wc3 -l          # 25 голосов и статус загрузки
-./tools/smoke.sh        # say → wc3 → ozvuch на тестовом скриншоте (~40 с)
+./tools/smoke.sh        # say → wc3 → ozvuch на тестовом скриншоте (~1.5 мин)
 ```
 
 ### 4. Озвучка переписки
